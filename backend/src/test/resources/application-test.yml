@@ -1,0 +1,20 @@
+spring:
+  datasource:
+    url: ${TEST_DATABASE_URL:jdbc:postgresql://localhost:5432/bikevalue}
+    username: ${TEST_DATABASE_USERNAME:postgres}
+    password: ${TEST_DATABASE_PASSWORD:${DATABASE_PASSWORD:}}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+app:
+  jwt:
+    secret: bikevalue-test-secret-key-must-be-at-least-32-bytes-long-for-hs256
+    expiration-seconds: 3600
+  demo-user:
+    username: demo@bikevalue.local
+    password: DemoPassword123!

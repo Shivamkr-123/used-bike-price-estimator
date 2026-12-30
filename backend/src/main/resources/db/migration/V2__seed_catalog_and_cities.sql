@@ -1,0 +1,48 @@
+-- NOTE: All ex-showroom prices below are ILLUSTRATIVE placeholder values
+-- for assignment demonstration only (price_label = 'illustrative').
+
+INSERT INTO bike_variants (brand, model, variant, category, engine_cc, ex_showroom_price, price_label, active) VALUES
+    ('Hero',          'Splendor Plus',  'Self Alloy i3S',      'COMMUTER',  97,  80000.00, 'illustrative', TRUE),
+    ('Hero',          'HF Deluxe',      'Self Start Alloy',    'COMMUTER',  97,  68000.00, 'illustrative', TRUE),
+    ('Hero',          'Glamour',        'Xtec Drum',           'COMMUTER', 125,  90000.00, 'illustrative', TRUE),
+    ('Honda',         'Shine',          '125 Disc',            'COMMUTER', 124,  88000.00, 'illustrative', TRUE),
+    ('Honda',         'SP 125',         'Disc',                'COMMUTER', 124,  94000.00, 'illustrative', TRUE),
+    ('Honda',         'Unicorn',        'Standard',            'COMMUTER', 162, 112000.00, 'illustrative', TRUE),
+    ('Honda',         'CB350',          'DLX Pro',             'CRUISER',  348, 218000.00, 'illustrative', TRUE),
+    ('Royal Enfield', 'Classic 350',    'Halcyon Single ABS',  'CRUISER',  349, 200000.00, 'illustrative', TRUE),
+    ('Royal Enfield', 'Bullet 350',     'Standard Military',   'CRUISER',  349, 175000.00, 'illustrative', TRUE),
+    ('Royal Enfield', 'Hunter 350',     'Dapper',              'STREET',   349, 170000.00, 'illustrative', TRUE),
+    ('Royal Enfield', 'Meteor 350',     'Fireball',            'CRUISER',  349, 208000.00, 'illustrative', TRUE),
+    ('Bajaj',         'Pulsar 150',     'Single Disc',         'STREET',   149, 115000.00, 'illustrative', TRUE),
+    ('Bajaj',         'Pulsar NS200',   'Dual Channel ABS',    'STREET',   199, 158000.00, 'illustrative', TRUE),
+    ('Bajaj',         'Platina 110',    'ABS',                 'COMMUTER', 115,  80000.00, 'illustrative', TRUE),
+    ('TVS',           'Apache RTR 160', '4V Dual Disc',        'STREET',   160, 132000.00, 'illustrative', TRUE),
+    ('TVS',           'Raider 125',     'Split Seat',          'COMMUTER', 125,  99000.00, 'illustrative', TRUE),
+    ('Yamaha',        'FZ-S FI V4',     'Deluxe',              'STREET',   149, 130000.00, 'illustrative', TRUE),
+    ('Yamaha',        'MT-15 V2',       'Standard',            'STREET',   155, 170000.00, 'illustrative', TRUE),
+    ('Yamaha',        'R15 V4',         'Racing Blue',         'SPORTS',   155, 185000.00, 'illustrative', TRUE),
+    ('KTM',           'Duke 200',       'Standard',            'SPORTS',   200, 200000.00, 'illustrative', TRUE),
+    ('KTM',           'RC 200',         'GP Edition',          'SPORTS',   200, 222000.00, 'illustrative', TRUE),
+    ('Suzuki',        'Gixxer SF',      'Standard',            'SPORTS',   155, 147000.00, 'illustrative', TRUE);
+
+INSERT INTO cities (name, state, tier) VALUES
+    ('Bengaluru',      'Karnataka',      1),
+    ('Mumbai',         'Maharashtra',    1),
+    ('Delhi',          'Delhi',          1),
+    ('Hyderabad',      'Telangana',      1),
+    ('Chennai',        'Tamil Nadu',     1),
+    ('Pune',           'Maharashtra',    1),
+    ('Kolkata',        'West Bengal',    1),
+    ('Ahmedabad',      'Gujarat',        1),
+    ('Jaipur',         'Rajasthan',      2),
+    ('Lucknow',        'Uttar Pradesh',  2),
+    ('Kochi',          'Kerala',         2),
+    ('Indore',         'Madhya Pradesh', 2),
+    ('Chandigarh',     'Chandigarh',     2),
+    ('Nagpur',         'Maharashtra',    2),
+    ('Coimbatore',     'Tamil Nadu',     2),
+    ('Mysuru',         'Karnataka',      3),
+    ('Ranchi',         'Jharkhand',      3),
+    ('Guwahati',       'Assam',          3),
+    ('Dehradun',       'Uttarakhand',    3),
+    ('Udaipur',        'Rajasthan',      3);

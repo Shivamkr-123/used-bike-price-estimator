@@ -1,0 +1,93 @@
+pricing:
+  version: "v1.0"
+  depreciation:
+    year1StartRemaining: 0.95
+    year1Drop: 0.10
+    year2Rate: 0.10
+    year3Rate: 0.09
+    years4To5Rate: 0.08
+    year6PlusRate: 0.06
+    floorFraction: 0.15
+  annualKmByCategory:
+    COMMUTER: 9000
+    STREET: 8000
+    SPORTS: 7000
+    CRUISER: 7000
+  kmBands:
+    - { maxRatio: 0.5, percent: 5 }
+    - { maxRatio: 0.8, percent: 2 }
+    - { maxRatio: 1.2, percent: 0 }
+    - { maxRatio: 1.5, percent: -5 }
+    - { maxRatio: 2.0, percent: -10 }
+  kmOverMaxPercent: -15
+  ownersPercent:
+    1: 0
+    2: -5
+    3: -10
+    4: -15
+  enginePercent:
+    EXCELLENT: 5
+    GOOD: 2
+    AVERAGE: -5
+    POOR: -15
+  exteriorPercent:
+    EXCELLENT: 2
+    GOOD: 0
+    AVERAGE: -3
+    POOR: -8
+  tyresPercent:
+    NEW: 2
+    GOOD: 0
+    REPLACE: -3
+  batteryPercent:
+    GOOD: 1
+    AVERAGE: 0
+    REPLACE: -2
+  servicePercent:
+    COMPLETE: 3
+    PARTIAL: 0
+    NONE: -4
+  accidentPercent:
+    NONE: 0
+    MINOR: -5
+    MAJOR: -15
+    UNKNOWN: -3
+  insurancePercent:
+    VALID: 1
+    EXPIRED: -2
+  commercialUsagePercent: -8
+  modifiedPercent: -3
+  noRcPercent: -10
+  loanWithoutNocPercent: -3
+  otherStatePercent: -4
+  age15PlusPercent: -15
+  cityTierPercent:
+    1: 2
+    2: 0
+    3: -2
+  brandPercent:
+    "Royal Enfield": 3
+    "Honda": 2
+    "Hero": 2
+    "KTM": -2
+  minAdjustmentPercent: -40
+  maxAdjustmentPercent: 12
+  minValueFloorFraction: 0.10
+  roundingIncrement: 500
+  buyMultiplier: 0.93
+  sellMultiplier: 1.05
+  quickSaleMultiplier: 0.90
+  confidence:
+    servicePartialPenalty: 8
+    serviceNonePenalty: 15
+    accidentUnknownPenalty: 15
+    noRcPenalty: 25
+    threePlusOwnersPenalty: 10
+    monthMissingPenalty: 5
+    ageOver10YearsPenalty: 15
+    kmOutlierPenalty: 20
+    kmOutlierMinRatio: 0.2
+    kmOutlierMaxRatio: 2.5
+    modifiedPenalty: 5
+    highThreshold: 80
+    mediumThreshold: 60
