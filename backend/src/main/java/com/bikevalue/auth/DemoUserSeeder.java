@@ -42,7 +42,14 @@ public class DemoUserSeeder implements ApplicationRunner {
             return;
         }
         String trimmed = demoUsername.trim();
-        if (userRepository.findByUsernameIgnoreCase(trimmed).isPresent()) {
+        var existingOpt = userRepository.findByUsernameIgnoreCase(trimmed);
+        if (existingOpt.isPresent()) {
+            UserEntity existing = existingOpt.get();
+            if (!passwordEncoder.matches(demoPassword, existing.getPasswordHash())) {
+                existing.setPasswordHash(passwordEncoder.encode(demoPassword));
+                userRepository.save(existing);
+                log.info("Updated password for existing demo user '{}'.", trimmed);
+            }
             return;
         }
         userRepository.save(new UserEntity(trimmed, passwordEncoder.encode(demoPassword), "USER"));
