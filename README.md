@@ -6,11 +6,33 @@ An explainable, deterministic used **petrol motorcycle** price estimator built f
 
 ---
 
-## Live Deployment & Demo Credentials
+## Live Deployment & Demo Access
 
-- **Frontend (Vercel):** `<fill in your Vercel URL after deploying>`
-- **Backend API (Render):** `<fill in your Render URL after deploying>`
-- **Demo login:** Configured via `DEMO_USERNAME` and `DEMO_PASSWORD` environment variables (no self sign-up endpoint exists).
+- **GitHub Repository:** https://github.com/Shivamkr-123/used-bike-price-estimator
+- **Frontend (Vercel):** https://used-bike-price-estimator-black.vercel.app
+- **Backend API (Render):** https://bikevalue-backend.onrender.com
+- **Health Endpoint:** https://bikevalue-backend.onrender.com/api/v1/health
+- **Demo login:** No self sign-up endpoint exists. Credentials are configured through the `DEMO_USERNAME` and `DEMO_PASSWORD` environment variables (BCrypt-hashed and synced safely on startup by `DemoUserSeeder`; never committed to source control).
+
+---
+
+## Features
+
+- **Explainable pricing engine:** Pure Java, `BigDecimal`, injected `Clock`, piecewise annual depreciation, 17 additive condition/legal/demand adjustments, cap (`[-40%, +12%]`), floor (`10%`), ₹500 rounding (`HALF_UP`), and an exact rupee-by-rupee breakdown invariant (`P + sum(lines) == M`).
+- **Derived price guidance:** Market price (`M`), buy/sell negotiation range (`0.93×M` to `1.05×M`), and quick-sale price (`0.90×M`).
+- **Confidence score (`0–100`):** Transparent penalties for missing month, partial/no service history, unknown accident, missing RC, 3+ owners, age > 10 years, unusual mileage ratio, and modifications.
+- **Pre-launch registration guard:** Flyway `V3` adds India `launch_year` per variant and rejects earlier registration years (`400 ProblemDetail` with `fieldErrors.registrationYear`), mirrored in the frontend.
+- **Saved valuation history:** Per-user immutable snapshots (`inputs`, `breakdown`, `confidenceReasons`, `pricingVersion`).
+- **5 responsive screens (`360px+`):** Login, 3-step Estimate form, Result breakdown, History, and live Methodology page.
+- **Cold-start & session UX:** Slow-request `"Server is waking up..."` banner after `3s` and automatic redirect to `/login` on `401` from expired tokens.
+
+---
+
+## Technology Stack
+
+- **Backend:** Java 21, Spring Boot `4.1.4`, Maven (Wrapper included), Spring WebMVC, Spring Data JPA, Spring Security (stateless HS256 JWT via `jjwt`), Jakarta Bean Validation, Flyway `12.0.0`, PostgreSQL, JUnit 5, Testcontainers.
+- **Frontend:** React `19`, TypeScript `5`, Vite `6`, Tailwind CSS `4`, React Hook Form, Zod, React Router `7`.
+- **Infrastructure:** Neon (PostgreSQL), Render (Docker), Vercel (static Vite SPA).
 
 ---
 
@@ -52,9 +74,10 @@ backend/
     db/migration/
       V1__init.sql
       V2__seed_catalog_and_cities.sql
+      V3__add_launch_year.sql
   src/test/java/com/bikevalue/
     pricing/PricingEngineTest.java               # Golden tests, bands, floors, invariant
-    api/ApiIntegrationTest.java                  # Full MVC + H2 PostgreSQL-mode test
+    api/ApiIntegrationTest.java                  # Full MVC + PostgreSQL integration test
     api/PostgresTestcontainersIntegrationTest.java
 frontend/
   vercel.json
@@ -165,6 +188,21 @@ npm run build
    - Set `VITE_API_BASE_URL=https://<render-url>/api/v1`.
    - `frontend/vercel.json` handles SPA route rewrites (`/login`, `/history`, `/methodology`, `/results/:id`).
    - Update `CORS_ALLOWED_ORIGINS` on Render to include your exact Vercel domain.
+
+---
+
+## API Endpoints (`/api/v1`)
+
+| Method & Path | Auth | Purpose |
+|---|---|---|
+| `GET /api/v1/health` | Public | Liveness & PostgreSQL connectivity check |
+| `POST /api/v1/auth/login` | Public | Validates credentials and returns a Bearer JWT |
+| `GET /api/v1/catalog` | JWT | Brand → Model → Variant hierarchy (`illustrative` prices + `launchYear`) |
+| `GET /api/v1/cities` | JWT | Seeded Indian cities with state and tier (`1`/`2`/`3`) |
+| `GET /api/v1/pricing/config` | JWT | Active depreciation curve, weights, caps, floor, and confidence penalties |
+| `POST /api/v1/valuations` | JWT | Runs `PricingEngine`, stores immutable snapshot for current user, returns result |
+| `GET /api/v1/valuations` | JWT | Lists saved valuations for the authenticated user |
+| `GET /api/v1/valuations/{id}` | JWT | Returns full breakdown & inputs snapshot (owner only) |
 
 ---
 
