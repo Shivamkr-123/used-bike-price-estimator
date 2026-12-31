@@ -47,8 +47,89 @@ public class ValuationService {
         this.objectMapper = objectMapper;
     }
 
+    @Transactional(readOnly = true)
+    public ValuationDetailResponse estimateGuest(CreateValuationRequest req) {
+        ComputedValuation computed = compute(req);
+        return new ValuationDetailResponse(
+                null,
+                computed.variant().getId(),
+                computed.variant().getBrand(),
+                computed.variant().getModel(),
+                computed.variant().getVariant(),
+                computed.variant().getPriceLabel(),
+                computed.result().pricingVersion(),
+                computed.result().exShowroomPrice(),
+                computed.result().depreciatedBasePrice(),
+                computed.result().marketPrice(),
+                computed.result().buyPrice(),
+                computed.result().sellPrice(),
+                computed.result().quickSalePrice(),
+                computed.result().buyPrice(),
+                computed.result().sellPrice(),
+                computed.result().confidenceScore(),
+                computed.result().confidenceLevel(),
+                computed.result().confidenceReasons(),
+                computed.result().breakdown(),
+                computed.inputsSnapshot(),
+                Instant.now()
+        );
+    }
+
     @Transactional
     public ValuationDetailResponse createValuation(Long userId, CreateValuationRequest req) {
+        ComputedValuation computed = compute(req);
+        BikeVariantEntity variant = computed.variant();
+        ValuationResult result = computed.result();
+        InputsSnapshot inputsSnapshot = computed.inputsSnapshot();
+
+        ValuationEntity entity = new ValuationEntity(
+                userId,
+                variant.getId(),
+                variant.getBrand(),
+                variant.getModel(),
+                variant.getVariant(),
+                result.pricingVersion(),
+                result.exShowroomPrice(),
+                result.depreciatedBasePrice(),
+                result.marketPrice(),
+                result.buyPrice(),
+                result.sellPrice(),
+                result.quickSalePrice(),
+                result.confidenceScore(),
+                result.confidenceLevel(),
+                writeJson(inputsSnapshot),
+                writeJson(result.breakdown()),
+                writeJson(result.confidenceReasons()),
+                Instant.now()
+        );
+
+        ValuationEntity saved = valuationRepository.save(entity);
+        return new ValuationDetailResponse(
+                saved.getId(),
+                saved.getVariantId(),
+                saved.getBrand(),
+                saved.getModel(),
+                saved.getVariant(),
+                variant.getPriceLabel(),
+                saved.getPricingVersion(),
+                saved.getExShowroomPrice(),
+                saved.getDepreciatedBasePrice(),
+                saved.getMarketPrice(),
+                saved.getBuyPrice(),
+                saved.getSellPrice(),
+                saved.getQuickSalePrice(),
+                saved.getBuyPrice(),
+                saved.getSellPrice(),
+                saved.getConfidenceScore(),
+                saved.getConfidenceLevel(),
+                result.confidenceReasons(),
+                result.breakdown(),
+                inputsSnapshot,
+                saved.getCreatedAt()
+        );
+    }
+
+    private ComputedValuation compute(CreateValuationRequest req) {
         BikeVariantEntity variant = variantRepository.findById(req.variantId())
                 .filter(BikeVariantEntity::isActive)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Bike variant not found"));
@@ -121,51 +202,14 @@ public class ValuationService {
                 regState
         );
 
-        ValuationEntity entity = new ValuationEntity(
-                userId,
-                variant.getId(),
-                variant.getBrand(),
-                variant.getModel(),
-                variant.getVariant(),
-                result.pricingVersion(),
-                result.exShowroomPrice(),
-                result.depreciatedBasePrice(),
-                result.marketPrice(),
-                result.buyPrice(),
-                result.sellPrice(),
-                result.quickSalePrice(),
-                result.confidenceScore(),
-                result.confidenceLevel(),
-                writeJson(inputsSnapshot),
-                writeJson(result.breakdown()),
-                writeJson(result.confidenceReasons()),
-                Instant.now()
-        );
+        return new ComputedValuation(variant, result, inputsSnapshot);
+    }
 
-        ValuationEntity saved = valuationRepository.save(entity);
-        return new ValuationDetailResponse(
-                saved.getId(),
-                saved.getVariantId(),
-                saved.getBrand(),
-                saved.getModel(),
-                saved.getVariant(),
-                variant.getPriceLabel(),
-                saved.getPricingVersion(),
-                saved.getExShowroomPrice(),
-                saved.getDepreciatedBasePrice(),
-                saved.getMarketPrice(),
-                saved.getBuyPrice(),
-                saved.getSellPrice(),
-                saved.getQuickSalePrice(),
-                saved.getBuyPrice(),
-                saved.getSellPrice(),
-                saved.getConfidenceScore(),
-                saved.getConfidenceLevel(),
-                result.confidenceReasons(),
-                result.breakdown(),
-                inputsSnapshot,
-                saved.getCreatedAt()
-        );
+    private record ComputedValuation(
+            BikeVariantEntity variant,
+            ValuationResult result,
+            InputsSnapshot inputsSnapshot
+    ) {
     }
 
     @Transactional(readOnly = true)

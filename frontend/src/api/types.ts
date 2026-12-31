@@ -93,7 +93,7 @@ export interface ValuationSummary {
 }
 
 export interface ValuationDetail {
-  id: number;
+  id: number | null;
   variantId: number;
   brand: string;
   model: string;

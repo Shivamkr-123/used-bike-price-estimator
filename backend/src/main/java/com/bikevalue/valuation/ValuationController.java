@@ -27,6 +27,13 @@ public class ValuationController {
         this.valuationService = valuationService;
     }
 
+    @PostMapping("/estimate")
+    public ResponseEntity<ValuationDetailResponse> estimateGuest(
+            @Valid @RequestBody CreateValuationRequest request
+    ) {
+        return ResponseEntity.ok(valuationService.estimateGuest(request));
+    }
+
     @PostMapping
     public ResponseEntity<ValuationDetailResponse> create(
             @AuthenticationPrincipal AuthenticatedUser user,

@@ -4,7 +4,7 @@ import { subscribeWakingUp } from '../api/client';
 import { useAuth } from '../auth/AuthContext';
 
 export function Layout({ children }: { children: ReactNode }) {
-  const { username, logout } = useAuth();
+  const { username, isAuthenticated, logout } = useAuth();
   const navigate = useNavigate();
   const [wakingUp, setWakingUp] = useState(false);
 
@@ -12,7 +12,7 @@ export function Layout({ children }: { children: ReactNode }) {
 
   function handleLogout() {
     logout();
-    navigate('/login');
+    navigate('/');
   }
 
   const navClass = ({ isActive }: { isActive: boolean }) =>
@@ -35,27 +35,43 @@ export function Layout({ children }: { children: ReactNode }) {
 
           <nav className="flex flex-wrap items-center gap-1">
             <NavLink to="/" end className={navClass}>
-              Estimate
+              Home
             </NavLink>
-            <NavLink to="/history" className={navClass}>
-              History
+            <NavLink to="/estimate" className={navClass}>
+              Estimate
             </NavLink>
             <NavLink to="/methodology" className={navClass}>
               Methodology
             </NavLink>
+            {isAuthenticated && (
+              <NavLink to="/history" className={navClass}>
+                History
+              </NavLink>
+            )}
           </nav>
 
           <div className="flex items-center gap-2">
-            {username && (
-              <span className="hidden text-xs text-slate-500 sm:inline">{username}</span>
+            {isAuthenticated ? (
+              <>
+                {username && (
+                  <span className="hidden text-xs text-slate-500 sm:inline">{username}</span>
+                )}
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="rounded-md border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                >
+                  Sign out
+                </button>
+              </>
+            ) : (
+              <Link
+                to="/login"
+                className="rounded-md border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-100"
+              >
+                Sign in
+              </Link>
             )}
-            <button
-              type="button"
-              onClick={handleLogout}
-              className="rounded-md border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
-            >
-              Sign out
-            </button>
           </div>
         </div>
       </header>

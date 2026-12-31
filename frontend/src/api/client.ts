@@ -65,7 +65,7 @@ export async function apiRequest<T>(
     });
 
     if (!response.ok) {
-      if (response.status === 401 && path !== '/auth/login') {
+      if (response.status === 401 && path !== '/auth/login' && token) {
         localStorage.removeItem(TOKEN_KEY);
         localStorage.removeItem(USER_KEY);
         if (window.location.pathname !== '/login') {

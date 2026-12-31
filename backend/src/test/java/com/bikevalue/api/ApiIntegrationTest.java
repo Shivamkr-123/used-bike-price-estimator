@@ -40,9 +40,55 @@ class ApiIntegrationTest {
 
     @Test
     void protectedEndpointRejectsUnauthenticated() throws Exception {
-        mockMvc.perform(get("/api/v1/catalog"))
+        mockMvc.perform(get("/api/v1/valuations"))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.status").value(401));
+    }
+
+    @Test
+    void guestEstimateWorksWithoutAuth() throws Exception {
+        MvcResult catalogResult = mockMvc.perform(get("/api/v1/catalog"))
+                .andExpect(status().isOk())
+                .andReturn();
+        long variantId = objectMapper.readTree(catalogResult.getResponse().getContentAsString())
+                .get("brands").get(0).get("models").get(0).get("variants").get(0).get("id").asLong();
+
+        MvcResult citiesResult = mockMvc.perform(get("/api/v1/cities"))
+                .andExpect(status().isOk())
+                .andReturn();
+        long cityId = objectMapper.readTree(citiesResult.getResponse().getContentAsString())
+                .get(0).get("id").asLong();
+
+        mockMvc.perform(get("/api/v1/pricing/config"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.version").value("v1.0"));
+
+        mockMvc.perform(post("/api/v1/valuations/estimate")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "variantId": %d,
+                                  "registrationYear": 2023,
+                                  "registrationMonth": 6,
+                                  "kmDriven": 25000,
+                                  "owners": 1,
+                                  "engineCondition": "GOOD",
+                                  "exteriorCondition": "GOOD",
+                                  "tyreCondition": "GOOD",
+                                  "batteryCondition": "GOOD",
+                                  "serviceHistory": "COMPLETE",
+                                  "accidentHistory": "NONE",
+                                  "insuranceStatus": "VALID",
+                                  "usageType": "PERSONAL",
+                                  "modified": false,
+                                  "rcAvailable": true,
+                                  "loanWithoutNoc": false,
+                                  "cityId": %d
+                                }
+                                """.formatted(variantId, cityId)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.marketPrice").isNumber())
+                .andExpect(jsonPath("$.breakdown", hasSize(greaterThanOrEqualTo(10))));
     }
 
     @Test

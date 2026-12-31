@@ -37,7 +37,7 @@ export function HistoryPage() {
           <p className="text-sm text-slate-500">Saved snapshots of your past motorcycle estimates</p>
         </div>
         <Link
-          to="/"
+          to="/estimate"
           className="rounded-lg bg-emerald-600 px-3.5 py-2 text-sm font-semibold text-white hover:bg-emerald-700"
         >
           New Estimate
@@ -63,7 +63,7 @@ export function HistoryPage() {
             Run your first estimate to see it saved here with its exact breakdown and pricing version.
           </p>
           <Link
-            to="/"
+            to="/estimate"
             className="mt-4 inline-block rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700"
           >
             Start an estimate

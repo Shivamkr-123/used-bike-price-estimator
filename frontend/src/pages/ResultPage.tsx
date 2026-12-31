@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { apiRequest, ApiError } from '../api/client';
+import { useAuth } from '../auth/AuthContext';
 import type { ValuationDetail } from '../api/types';
 import { ConfidenceBadge } from '../components/ConfidenceBadge';
 import { formatDateTime, formatInr, formatInrExact, MONTH_NAMES } from '../lib/format';
@@ -8,16 +9,20 @@ import { formatDateTime, formatInr, formatInrExact, MONTH_NAMES } from '../lib/f
 export function ResultPage() {
   const { id } = useParams<{ id: string }>();
   const location = useLocation();
+  const { isAuthenticated } = useAuth();
+  const isPreview = !id;
   const initial = (location.state as { result?: ValuationDetail } | null)?.result ?? null;
 
   const [result, setResult] = useState<ValuationDetail | null>(
-    initial && String(initial.id) === id ? initial : null
+    initial && (isPreview || String(initial.id) === id) ? initial : null
   );
-  const [loading, setLoading] = useState(!result);
-  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(!isPreview && !result);
+  const [error, setError] = useState<string | null>(
+    isPreview && !initial ? 'No preview estimate found. Please run a new estimate.' : null
+  );
 
   useEffect(() => {
-    if (!id) return;
+    if (isPreview || !id) return;
     if (result && String(result.id) === id) return;
 
     let active = true;
@@ -51,7 +56,7 @@ export function ResultPage() {
     return (
       <div className="space-y-3 rounded-xl border border-rose-200 bg-rose-50 p-5 text-sm text-rose-700">
         <p>{error || 'Valuation not found.'}</p>
-        <Link to="/" className="inline-block font-semibold underline">
+        <Link to="/estimate" className="inline-block font-semibold underline">
           Start a new estimate
         </Link>
       </div>
@@ -79,19 +84,38 @@ export function ResultPage() {
         </div>
         <div className="flex gap-2">
           <Link
-            to="/"
+            to="/estimate"
             className="rounded-lg bg-emerald-600 px-3.5 py-2 text-sm font-semibold text-white hover:bg-emerald-700"
           >
             New Estimate
           </Link>
-          <Link
-            to="/history"
-            className="rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
-          >
-            History
-          </Link>
+          {isAuthenticated ? (
+            <Link
+              to="/history"
+              className="rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+            >
+              History
+            </Link>
+          ) : (
+            <Link
+              to="/login"
+              className="rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+            >
+              Sign in to Save
+            </Link>
+          )}
         </div>
       </div>
+
+      {isPreview && (
+        <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+          <strong>Guest estimate preview:</strong> This valuation was calculated live by the backend and not saved to history.{' '}
+          <Link to="/login" className="font-semibold underline">
+            Sign in
+          </Link>{' '}
+          to save future estimates.
+        </div>
+      )}
 
       {/* Summary Price Cards */}
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">

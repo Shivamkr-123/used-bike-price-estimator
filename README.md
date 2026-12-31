@@ -12,7 +12,8 @@ An explainable, deterministic used **petrol motorcycle** price estimator built f
 - **Frontend (Vercel):** https://used-bike-price-estimator-black.vercel.app
 - **Backend API (Render):** https://bikevalue-backend.onrender.com
 - **Health Endpoint:** https://bikevalue-backend.onrender.com/api/v1/health
-- **Demo login:** No self sign-up endpoint exists. Credentials are configured through the `DEMO_USERNAME` and `DEMO_PASSWORD` environment variables (BCrypt-hashed and synced safely on startup by `DemoUserSeeder`; never committed to source control).
+- **Public Guest Access:** No login is required to browse the landing page (with a sample valuation), use the full 3-step estimator, view breakdowns, or read the live Methodology page.
+- **Optional Sign-In (Saved History):** Sign in with the demo account configured via `DEMO_USERNAME` and `DEMO_PASSWORD` environment variables (BCrypt-hashed and synced safely on startup by `DemoUserSeeder`; never committed to source control) to save estimates and view valuation history.
 
 ---
 
@@ -197,9 +198,10 @@ npm run build
 |---|---|---|
 | `GET /api/v1/health` | Public | Liveness & PostgreSQL connectivity check |
 | `POST /api/v1/auth/login` | Public | Validates credentials and returns a Bearer JWT |
-| `GET /api/v1/catalog` | JWT | Brand → Model → Variant hierarchy (`illustrative` prices + `launchYear`) |
-| `GET /api/v1/cities` | JWT | Seeded Indian cities with state and tier (`1`/`2`/`3`) |
-| `GET /api/v1/pricing/config` | JWT | Active depreciation curve, weights, caps, floor, and confidence penalties |
+| `GET /api/v1/catalog` | Public | Brand → Model → Variant hierarchy (`illustrative` prices + `launchYear`) |
+| `GET /api/v1/cities` | Public | Seeded Indian cities with state and tier (`1`/`2`/`3`) |
+| `GET /api/v1/pricing/config` | Public | Active depreciation curve, weights, caps, floor, and confidence penalties |
+| `POST /api/v1/valuations/estimate` | Public | Runs `PricingEngine` for guest users (returns full breakdown, not persisted) |
 | `POST /api/v1/valuations` | JWT | Runs `PricingEngine`, stores immutable snapshot for current user, returns result |
 | `GET /api/v1/valuations` | JWT | Lists saved valuations for the authenticated user |
 | `GET /api/v1/valuations/{id}` | JWT | Returns full breakdown & inputs snapshot (owner only) |

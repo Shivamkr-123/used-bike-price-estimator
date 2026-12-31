@@ -3,6 +3,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useNavigate } from 'react-router-dom';
 import { apiRequest, ApiError } from '../api/client';
+import { useAuth } from '../auth/AuthContext';
 import type {
   CatalogResponse,
   CityDto,
@@ -25,6 +26,7 @@ const STEP_FIELDS: Record<number, (keyof EstimateFormValues)[]> = {
 
 export function EstimatePage() {
   const navigate = useNavigate();
+  const { isAuthenticated } = useAuth();
   const [step, setStep] = useState(0);
   const [catalog, setCatalog] = useState<CatalogResponse | null>(null);
   const [cities, setCities] = useState<CityDto[]>([]);
@@ -179,11 +181,13 @@ export function EstimatePage() {
     };
 
     try {
-      const result = await apiRequest<ValuationDetail>('/valuations', {
+      const endpoint = isAuthenticated ? '/valuations' : '/valuations/estimate';
+      const result = await apiRequest<ValuationDetail>(endpoint, {
         method: 'POST',
         body: JSON.stringify(payload),
       });
-      navigate(`/results/${result.id}`, { state: { result } });
+      const target = isAuthenticated && result.id ? `/results/${result.id}` : '/results/preview';
+      navigate(target, { state: { result } });
     } catch (err) {
       if (err instanceof ApiError) {
         setSubmitError(err.message);
@@ -225,6 +229,15 @@ export function EstimatePage() {
         <h1 className="text-xl font-bold text-slate-900">Estimate Your Bike&apos;s Value</h1>
         <p className="text-sm text-slate-500">
           Petrol motorcycles only. Ex-showroom prices are labelled illustrative.
+          {!isAuthenticated && (
+            <>
+              {' '}Estimating as guest —{' '}
+              <a href="/login" className="font-medium text-emerald-700 underline">
+                sign in
+              </a>{' '}
+              to save estimates to history.
+            </>
+          )}
         </p>
       </div>
 
